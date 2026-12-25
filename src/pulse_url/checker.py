@@ -28,12 +28,16 @@ def check_url(
         headers["Authorization"] = f"Bearer {token}"
 
     try:
-        response = httpx.get(
+        # Only the status line matters, so leave the body unread: a live stream
+        # never finishes, and the per-read timeout would never fire on it.
+        with httpx.stream(
+            "GET",
             url,
             headers=headers,
             timeout=timeout,
             follow_redirects=False,
-        )
+        ) as response:
+            pass
         elapsed_ms = int(response.elapsed.total_seconds() * 1000)
 
         if 200 <= response.status_code < 300:
